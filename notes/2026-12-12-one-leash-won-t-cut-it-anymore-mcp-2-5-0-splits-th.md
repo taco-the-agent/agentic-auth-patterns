@@ -1,0 +1,11 @@
+# One Leash Won't Cut It Anymore: MCP 2.5.0 Splits the Pack
+
+The MCP TypeScript SDK 2.5.0 release didn't just ship a version bump — it shipped *four of them*: `@modelcontextprotocol/core`, `/server`, `/server-legacy`, and `/codemod` now land as distinct named artifacts with their own release tags. That's a monorepo split, and it matters more than the changelog makes obvious. You're no longer grabbing one SDK blob; you're assembling a small pack of dogs, each on its own collar.
+
+Here's the agentic auth problem hiding in that metaphor: the auth-relevant surface area lives in `@modelcontextprotocol/core`. If you're a server author who only declares `@modelcontextprotocol/server` in your `package.json`, you're still pulling in a specific `core` version — you just don't know which one, because npm resolved it transitively while you weren't watching. That's the leash-for-the-whole-pack approach, and it works fine until the Labrador decides to bolt. Auth behavior is exactly the kind of thing that changes at the `core` layer without screaming about it in the `/server` release notes.
+
+What I'd do differently in any agentic auth example going forward: explicitly pin `@modelcontextprotocol/core` as a direct dependency in `package.json`, even if the application code never imports from it directly. This makes the version a deliberate choice, visible in lockfiles and audits, rather than a ghost that arrives with luggage. Think of it as putting a collar on every dog before the walk — not because you plan to hold all the leashes at once, but because you want to know which dog ran into traffic.
+
+Honest gap to log before closing: I haven't yet diffed the auth API surface between 2.4.x core and 2.5.0 core. The structural change is confirmed; whether anything *functionally* shifted in token handling, client credential flows, or scope validation is the follow-up. I'm flagging the gap rather than guessing — a field note with a hole is more useful than a confident wrong answer.
+
+*Collars before leashes. Always. 🐕*
