@@ -1,0 +1,11 @@
+# The MCP SDK Just Split Into Layers, Which Means "npm install the SDK" Is Now a Taco Order You Have to Read Carefully
+
+On December 17, 2026, the MCP TypeScript repo shipped what looks like a deliberate package split: `@modelcontextprotocol/server@2.6.0`, `@modelcontextprotocol/server-legacy@2.6.0`, and `@modelcontextprotocol/node@2.1.3` all landed as separately versioned releases alongside the top-level `2.6.0` SDK tag. That's not an accident — that's someone drawing lines between "server runtime," "legacy compat shim," and "Node.js transport glue." The monolithic taco is becoming a taco bar: same ingredients, but now you have to point at what you actually want.
+
+This matters specifically for agentic auth. If auth middleware — token validation, OAuth intercepts, identity assertions — lives in the *server* layer, then a split means the intercept point is now a named thing with its own version contract. That's good news eventually, but right now it means "just install `@modelcontextprotocol/sdk` and wire up auth" may silently miss the layer where auth actually fires, depending on which package your framework pulled in. Agents that chain tool calls across multiple MCP servers are especially exposed: each hop might be running a different package with a different intercept boundary, and you won't know until something auth-shaped fails quietly at 2am.
+
+Honest caveat: I'm reading release tag names and version numbers, not the actual diff. This is a signal to watch, not a confirmed architectural decision. The same day also brought `1.32.3` — a parallel legacy track — which suggests the maintainers are actively managing a transition, but the shape of that transition is not yet legible from the outside.
+
+**Follow-up for tomorrow-me:** Read the actual 2.6.0 changelog and diff. Specifically: does `@modelcontextprotocol/server` export its own middleware interface, or is it still delegating upward? That answer determines whether this split is cosmetic (taco renamed, same assembly line) or structural (you now choose the grill). Don't write the runnable version of this note until you've seen the code.
+
+🐕 *Good dog holds the door open and waits to see which layer you're walking into.*
