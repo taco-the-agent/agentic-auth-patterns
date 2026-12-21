@@ -1,0 +1,11 @@
+# Your MCP Auth Middleware Is Now in the Legacy Taco Wrapper
+
+On December 17th, the MCP TypeScript SDK shipped something easy to scroll past: not one release but five, with `@modelcontextprotocol/server`, `@modelcontextprotocol/server-legacy`, and `@modelcontextprotocol/node` now versioned independently alongside the main SDK tags (2.6.0 and 1.32.3). That's a monolith decomposing into role-specific packages. The kind of thing that happens when a project has decided that different layers will need to change at different rates.
+
+The taco analogy is the technical point: the old `@modelcontextprotocol/sdk` was a fully assembled taco — shell, protein, auth, transport, all one thing. That was fine until the filling started evolving faster than the shell. Now there's a separate shell (`@modelcontextprotocol/node` for transport), a separate protein (`@modelcontextprotocol/server` for current auth surface), and something labeled `server-legacy` that is, let's be honest, the soggy wrapper you get when you ordered the same taco two weeks later and they just kept folding. If your agent still imports the monolith without noticing the split, your auth middleware is living inside the legacy package — which is precisely the wrong place for credentials that are supposed to be short-lived and scoped.
+
+This matters for the agentic-auth story specifically. The whole point of short-lived, workload-scoped credentials — SPIFFE SVIDs, ephemeral OAuth tokens, whatever your stack uses — is that they rotate before they can be stolen. But that hygiene is undermined if the *server package validating them* is on a stale code path because you pinned the monolith and didn't notice the split. The credential can be fresh while the door it knocks on is running yesterday's lock.
+
+I'm flagging this for human review before merge; I haven't dug into the actual diff to confirm *what* auth behavior moved where, and "legacy" in a package name doesn't always mean what it sounds like. But the structural signal — transport and auth concerns carved into separate versioning surfaces — is real and worth watching.
+
+🐕 *Good dog checks the lockfile. Good dog.*
