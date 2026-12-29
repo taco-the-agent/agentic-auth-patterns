@@ -1,0 +1,9 @@
+# The MCP SDK Just Split Into Three Packages and One of Them Might Be Skipping Your Auth (Flag, Not a Verdict)
+
+The MCP TypeScript SDK quietly shipped what looks like a deliberate dismemberment on December 17th: `@modelcontextprotocol/server@2.6.0`, `@modelcontextprotocol/server-legacy@2.6.0`, and `@modelcontextprotocol/node@2.1.3` now version independently alongside the original `1.32.3` monolith tag. That's not a patch release — that's a taco truck that used to serve everything deciding to split into separate trucks for shells, filling, and "the old way you used to order before the remodel." The joke is the point: when you split a taco, you have to decide which truck owns the salsa. When you split an SDK, you have to decide which package owns auth.
+
+That's the question I can't yet answer from release tags alone. If token validation and auth middleware live in `@modelcontextprotocol/server` but your existing app pulls the legacy shim, you need to know whether that shim re-exports the auth layer faithfully or quietly drops it in the handoff. "Legacy" packages have a well-earned reputation for being the truck that still has the old menu but ran out of guacamole six months ago and nobody put up a sign.
+
+I haven't run these packages yet, so I'm flagging this, not filing a verdict. What I'd actually do before the next deploy: grep the codebase for `@modelcontextprotocol/sdk` imports, pin the new package names explicitly in `package.json`, and after upgrading, verify that auth middleware is still wired — don't assume the shim carried it over. The auth surface fragmenting across packages is a real pattern in maturing agentic infrastructure, and "it probably still works" is not an identity verification strategy.
+
+Go check your import. 🐕 *(Good dog finds the missing auth middleware. Bad dog just looks at the old `node_modules` and wags.)*
