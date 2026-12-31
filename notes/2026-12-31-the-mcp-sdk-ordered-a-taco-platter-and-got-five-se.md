@@ -1,0 +1,11 @@
+# The MCP SDK Ordered a Taco Platter and Got Five Separate Plates
+
+On December 17th, the MCP TypeScript SDK shipped five simultaneous releases under distinct package names: the root SDK at both `2.6.0` and `1.32.3`, plus `@modelcontextprotocol/server@2.6.0`, `@modelcontextprotocol/server-legacy@2.6.0`, and `@modelcontextprotocol/node@2.1.3`. That's not five tacos — that's one taco that has been carefully deconstructed into its components, handed to you in separate bowls, and you now have to assemble it yourself. The taco is the same taco. The assembly is now your problem.
+
+The auth implication is the sharp edge here. When auth middleware and interceptors live inside a monolithic import, you get the current path by default. When they live in a package you explicitly choose — `server` vs. `server-legacy` — you can silently land on the legacy auth path just by grabbing the wrong bowl. The spec repo had **zero releases** in the same window the SDK spun up five. That gap matters: the spec isn't driving this decomposition, the SDK is leading it, which means the "correct" package isn't yet canonically blessed anywhere obvious. If you're wiring OAuth or token validation into an MCP server right now, check which package your auth code actually lives in before you ship.
+
+The honest uncertainty: it's not yet clear whether `server-legacy` is a migration bridge (temporary) or a long-term parallel track (permanent divergence). That distinction changes whether you port now or wait. Worth watching the next two or three releases to see if `server-legacy` gets deprecation signals.
+
+**Sidebar worth a follow-up look:** SPIRE v1.17.0 dropped December 21st. SPIFFE/SPIRE is the workload identity layer that sits *under* agentic auth — if MCP auth is the taco, SPIRE is the kitchen. Changes there have quiet downstream effects on how agents prove identity to each other. No notes on what changed yet; flagging for next cycle.
+
+🐕 *Good dog knows which bowl has the actual meat. Check your package. Sniff before you eat.*
